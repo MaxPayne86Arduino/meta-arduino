@@ -72,6 +72,10 @@ arduino_user_setup() {
 
     export PSEUDO="${FAKEROOTENV} ${STAGING_DIR_NATIVE}${bindir}/pseudo"
     perform_usermod "${IMAGE_ROOTFS}" "--prefix ${IMAGE_ROOTFS} -p '' -a -G audio,sudo,users,plugdev,gpio,dialout,video,input,render,adm ${ARDUINO-USER}"
+    # The docker group is created by the docker package, when the image has it.
+    if grep -q '^docker:' ${IMAGE_ROOTFS}${sysconfdir}/group; then
+        perform_usermod "${IMAGE_ROOTFS}" "--prefix ${IMAGE_ROOTFS} -a -G docker ${ARDUINO-USER}"
+    fi
     if ${@bb.utils.contains('IMAGE_FEATURES', 'enable-adbd', 'true', 'false', d)}; then
         perform_usermod "${IMAGE_ROOTFS}" "--prefix ${IMAGE_ROOTFS} -a -G ${ARDUINO-USER} adb"
         chmod 2775 ${IMAGE_ROOTFS}/home/${ARDUINO-USER}
